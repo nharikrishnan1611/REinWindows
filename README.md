@@ -14,7 +14,7 @@ Windows Ghidra support is **experimental and bounded**, not wholly unavailable. 
 
 - Windows 10+ x64, fixed local NTFS/ReFS target and temporary volumes.
 - Node.js 22.23.4+, 24.22.1+, or 26.12.1+.
-- Operator-installed compatible Ghidra and 64-bit full JDK.
+- Operator-installed Ghidra 12.2+ and 64-bit full JDK 25+ (per the audited upstream installation guide).
 - Selected native PE targets, DOS MZ, and raw NMOS 6502 inputs.
 - 27 read-only Ghidra inventory, memory, and function-analysis operations.
 - Native process, filesystem, and DACL controls supplied by the Windows package.
@@ -33,7 +33,7 @@ Check current upstream docs because capabilities can change: [Windows Ghidra P0]
 
 ## Verification commands
 
-Run these in a clone of the canonical REA repository, following its documented setup and build steps:
+The repository now includes a PowerShell bootstrap that checks prerequisites, clones the audited canonical REA commit over SSH, builds it, and runs doctor/provider/capability checks:
 
 ```powershell
 rea doctor --json
@@ -43,7 +43,7 @@ npm run verify:ghidra:windows
 npm run verify:ghidra:windows:package
 ```
 
-`doctor` checks local prerequisites; `providers` reports available providers; the capability probe checks Windows gates; the real verification lane requires compatible Ghidra/JDK and fixtures. A passing probe alone is not proof that a real Ghidra analysis succeeds.
+The script does not download or install Node, Ghidra, or Java. It stops with setup guidance when prerequisites are missing. Add `-RunRealVerification` to run the actual Windows Ghidra fixture lane after the readiness checks. A passing capability probe alone is not proof that a real Ghidra analysis succeeds.
 
 ## Implementation plan
 
@@ -56,4 +56,5 @@ npm run verify:ghidra:windows:package
 
 ## Status
 
-This repository currently contains the audit and plan. No Windows capability fix is claimed as complete until it has been implemented and verified against the corresponding real workflow.
+The repository now contains a Ghidra-aware Windows bootstrap and the audit plan. This machine does not currently have Node.js, Java, or Ghidra on PATH / in the standard install directories, so I could not run or claim a successful real Ghidra analysis here. The script requires operator-installed tools. No upstream Windows capability fix is claimed as complete until verified against the real workflow.
+
