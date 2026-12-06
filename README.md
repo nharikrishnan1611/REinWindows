@@ -33,45 +33,25 @@ Check current upstream docs because capabilities can change: [Windows Ghidra P0]
 
 ## Install and run the Windows Ghidra workflow
 
-This repository provides one bootstrap script; it is not a bundled installer. Install these prerequisites first:
+The requirements manifest is [`requirements.windows.json`](requirements.windows.json). The installer downloads pinned Node.js and Ghidra archives and the current Eclipse Temurin JDK 25 archive into a local `.tools` directory, verifies SHA-256 checksums, extracts them, then builds REA and runs the Windows checks. Nothing is installed system-wide; Ghidra, Node, and the JDK remain under `.tools`. The archives are large (Ghidra is about 570 MB), so allow several GB of free disk space for downloads, extraction, and REA build artifacts.
 
-1. Git for Windows with SSH access to GitHub configured (`ssh -T git@github.com`).
-2. Node.js 22.23.4+, 24.22.1+, or 26.12.1+ with npm.
-3. A 64-bit full JDK 25+.
-4. Ghidra 12.2+ extracted to a local folder.
-
-Clone this project and enter its folder:
+Prerequisite: Git for Windows with SSH access to GitHub configured. Check with `ssh -T git@github.com`. Clone and run from PowerShell:
 
 ```powershell
 git clone https://github.com/nharikrishnan1611/REinWindows.git
 cd REinWindows
+.\scripts\Install-Requirements.ps1
 ```
 
-Set the local install paths for this PowerShell session, then run the bootstrap:
+To also run REA's real Windows Ghidra fixture verification:
 
 ```powershell
-$env:GHIDRA_INSTALL_DIR = 'C:\tools\ghidra_12.2_PUBLIC'
-$env:JAVA_HOME = 'C:\tools\jdk-25'
-.\scripts\Setup-REA-Ghidra.ps1
+.\scripts\Install-Requirements.ps1 -RunRealVerification
 ```
 
-Expected stages: prerequisite validation; SSH clone of canonical REA at the pinned audited commit into `upstream\rea`; `npm ci`; `npm run build`; REA Ghidra doctor and provider inventory; Windows capability probe. On success, the probe ends and the script says that the real fixture lane can be run with `-RunRealVerification`. Exact JSON and probe details are printed by REA.
+Expected output stages include downloading/verifying the official Node and Ghidra archives, resolving the current Temurin 25 archive and checksum from Adoptium, then printing the local Node/Java/Ghidra paths. The script next clones the pinned REA commit over SSH, runs `npm ci`, builds REA, and runs `doctor`, provider inventory, and Windows capability checks. With `-RunRealVerification`, it additionally runs `npm run verify:ghidra:windows`.
 
-To run the real Ghidra fixture verification after the readiness steps pass:
-
-```powershell
-.\scripts\Setup-REA-Ghidra.ps1 -RunRealVerification
-```
-
-Common outcomes:
-
-- If `node`, `npm`, or `git` is missing, the script prints `MISSING` and exits with code 2 before cloning.
-- If `GHIDRA_INSTALL_DIR` or `JAVA_HOME` is unset or points to the wrong directory, it prints the missing path/tool hint and exits with code 2.
-- If SSH is not configured, `git clone` fails and the script asks you to check GitHub SSH authentication.
-- If install/build/readiness/probe fails, it stops with the failing step; inspect the preceding output.
-- A successful probe means the capability gate passed. Only successful `-RunRealVerification` output confirms the real fixture lane on that machine.
-
-The script does not download or install Git, Node.js, Ghidra, or Java. It does not analyze an arbitrary application automatically; select a supported target through REA after the setup succeeds. See [upstream Windows Ghidra docs](https://github.com/morluto/rea/blob/main/docs/providers/windows-ghidra-p0.md) and [supported targets](https://github.com/morluto/rea/blob/main/docs/reference/supported-targets.md).
+If a checksum fails, the bad archive is deleted and setup stops. If SSH access fails, REA cannot be cloned. The first run needs internet access and enough disk space. Downloaded tools are local to this checkout and are ignored by Git. The script does not install Git or grant extra permissions. Review upstream licensing and tool requirements before use.
 ## Implementation plan
 
 1. Pin an upstream REA commit and reproduce the documented Windows checks.
@@ -83,6 +63,7 @@ The script does not download or install Git, Node.js, Ghidra, or Java. It does n
 
 ## Status
 
-The repository now contains a Ghidra-aware Windows bootstrap and the audit plan. This machine does not currently have Node.js, Java, or Ghidra on PATH / in the standard install directories, so I could not run or claim a successful real Ghidra analysis here. The script requires operator-installed tools. No upstream Windows capability fix is claimed as complete until verified against the real workflow.
+The repository now contains a Ghidra-aware Windows bootstrap and the audit plan. The dependency bootstrap has been added but has not yet been run end-to-end on this machine. No upstream Windows capability fix is claimed as complete until verified against the real workflow.
+
 
 
