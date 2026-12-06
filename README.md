@@ -51,7 +51,7 @@ To also run REA's real Windows Ghidra fixture verification:
 
 Expected output stages include downloading/verifying the official Node and Ghidra archives, resolving the current Temurin 25 archive and checksum from Adoptium, then printing the local Node/Java/Ghidra paths. The script next clones the pinned REA commit over SSH, runs `npm ci`, builds REA, and runs `doctor`, provider inventory, and Windows capability checks. With `-RunRealVerification`, it additionally runs `npm run verify:ghidra:windows`.
 
-If a checksum fails, the bad archive is deleted and setup stops. If SSH access fails, REA cannot be cloned. The first run needs internet access and enough disk space. Downloaded tools are local to this checkout and are ignored by Git. The script does not install Git or grant extra permissions. Review upstream licensing and tool requirements before use.
+If a checksum fails, the bad archive is deleted and setup stops. If SSH access fails, REA cannot be cloned. The first run needs internet access, current Windows `curl.exe`, and enough disk space. Interrupted downloads resume when you rerun the same command; complete archives are checksum-verified before extraction. Downloaded tools are local to this checkout and are ignored by Git. The script does not install Git or grant extra permissions. Review upstream licensing and tool requirements before use.
 ## Implementation plan
 
 1. Pin an upstream REA commit and reproduce the documented Windows checks.
@@ -64,6 +64,7 @@ If a checksum fails, the bad archive is deleted and setup stops. If SSH access f
 ## Status
 
 The repository now contains a Ghidra-aware Windows bootstrap and the audit plan. The dependency bootstrap has been added but has not yet been run end-to-end on this machine. No upstream Windows capability fix is claimed as complete until verified against the real workflow.
+
 
 
 

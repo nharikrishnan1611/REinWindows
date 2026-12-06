@@ -17,9 +17,17 @@ function Remove-InstallerTemp([string]$Path) {
 }
 function Get-VerifiedZip([string]$Url,[string]$Name,[string]$ExpectedHash) {
   $file = Join-Path $cache $Name
-  if (-not (Test-Path $file)) { Write-Host "Downloading $Name"; Invoke-WebRequest -Uri $Url -OutFile $file }
+  if (-not (Test-Path $file)) { New-Item -ItemType File -Path $file | Out-Null }
   $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-  if ($actual -ne $ExpectedHash.ToLowerInvariant()) { Remove-Item -LiteralPath $file -Force; throw "SHA-256 mismatch for $Name; deleted the invalid archive." }
+  if ($actual -ne $ExpectedHash.ToLowerInvariant()) {
+    Write-Host "Downloading or resuming $Name (existing partial file is kept)."
+    $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if (-not $curl) { throw 'curl.exe is required for retryable/resumable downloads. Use current Windows 10/11 or install curl.' }
+    & $curl.Source --location --fail --retry 10 --retry-delay 3 --retry-all-errors --connect-timeout 30 --continue-at '-' --output $file $Url
+    if ($LASTEXITCODE -ne 0) { throw "Download failed for $Name (curl exit $LASTEXITCODE). Run this script again to resume." }
+  }
+  $actual = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actual -ne $ExpectedHash.ToLowerInvariant()) { Remove-Item -LiteralPath $file -Force; throw "SHA-256 mismatch for $Name; deleted the invalid archive. Rerun the script to download it again." }
   return $file
 }
 if (-not (Test-Path (Join-Path $nodeDir 'node.exe'))) {
