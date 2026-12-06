@@ -1,8 +1,0 @@
-﻿{
-  "name": "rea-windows-workbench",
-  "version": "0.2.0",
-  "private": true,
-  "type": "module",
-  "description": "Local Windows workflow dashboard for REA",
-  "scripts": { "start": "node server.mjs" }
-}
