@@ -1,0 +1,42 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#10131d" />
+  <title>REA Workbench | Windows Readiness</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="rail">
+    <div class="brand"><span class="brand-mark">R</span><span>REA<span class="muted"> / WORKBENCH</span></span></div>
+    <div class="workspace-label">WORKSPACE</div>
+    <button class="nav active"><span>▦</span> Overview</button>
+    <button class="nav"><span>⌘</span> Agent workflow</button>
+    <button class="nav"><span>⚙</span> Tool integrations</button>
+    <button class="nav"><span>✓</span> Windows readiness</button>
+    <div class="rail-bottom"><div class="avatar">W</div><div><b>Windows build</b><small>Local workbench</small></div><span class="dots">···</span></div>
+  </aside>
+  <main>
+    <header><div><div class="eyebrow">REVERSE ENGINEER ANYTHING / WINDOWS</div><h1>Project workbench</h1><p class="sub">A clear view of the build, agent workflow, and the current Windows support boundary.</p></div><button class="button" id="refresh">↻ <span>Refresh status</span></button></header>
+    <section class="hero">
+      <div class="hero-copy"><div class="pill"><i></i> FOUNDATION PHASE</div><h2>Make REA clearer<br/>on Windows.</h2><p>Keep analysis engines independent. Connect them through documented adapters, then show setup and evidence in one dashboard.</p><button class="primary" id="planButton">View build plan <span>→</span></button></div>
+      <div class="hero-art" aria-label="Three independent modules connected through an orchestration layer"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="core">REA<br/><small>ORCHESTRATOR</small></div><div class="node node-gh">GHIDRA</div><div class="node node-repo">REPO</div><div class="node node-ui">DASHBOARD</div><div class="connector c1"></div><div class="connector c2"></div><div class="connector c3"></div></div>
+    </section>
+    <section class="panel control-panel"><div class="panel-heading"><div><div class="eyebrow">LIVE WORKFLOW</div><h2>Run the pipeline</h2></div><span class="live" id="connection">Connecting…</span></div><div class="control-grid"><button class="primary" id="clone">1 · Retrieve REA via SSH</button><button class="button" id="probe">3 · Probe Windows</button><label class="path-label">Target application path<input id="targetPath" placeholder="C:\\path\\to\\app-or-extracted-folder" /></label><button class="button" id="analyze">4 · Analyze target</button></div><div class="pipeline"><div><b>01</b> GitHub source</div><span>→</span><div><b>02</b> Environment & Ghidra checks</div><span>→</span><div><b>03</b> REA analysis</div><span>→</span><div><b>04</b> Results path</div></div><div class="agent-feed" id="feed"><div class="empty">Workflow events will appear here as each step runs.</div></div><div class="result-path" id="resultPath"></div></section><section class="section-head"><div><div class="eyebrow">DELIVERY TRACK</div><h2>Four workstreams, one system</h2></div><span class="caption">Independent modules · shared contracts</span></section>
+    <section class="tracks">
+      <article class="track priority"><div class="track-top"><span class="num">01</span><span class="tag green">FIRST PRIORITY</span></div><h3>Dashboard & workflow</h3><p>Show the agent process from planning through orchestration to execution, with architecture and evidence visible.</p><div class="track-foot"><span>UI prototype</span><span class="status"><i></i> In progress</span></div></article>
+      <article class="track"><div class="track-top"><span class="num">02</span><span class="tag">SOURCE AUDIT</span></div><h3>GitHub retrieval</h3><p>Inspect upstream REA source, licensing, structure, build steps, and extension points before changing anything.</p><div class="track-foot"><span>Upstream baseline</span><span class="status pending"><i></i> Research</span></div></article>
+      <article class="track"><div class="track-top"><span class="num">03</span><span class="tag">WINDOWS + GHIDRA</span></div><h3>Setup & coverage audit</h3><p>Map the experimental Windows Ghidra boundary, verify the local toolchain, and document gaps by capability.</p><div class="track-foot"><span>Gap inventory</span><span class="status pending"><i></i> Research</span></div></article>
+      <article class="track"><div class="track-top"><span class="num">04</span><span class="tag">INTEGRATION</span></div><h3>Connect without merging</h3><p>Link each module through small interfaces and status events; keep findings and tool adapters independently testable.</p><div class="track-foot"><span>Architecture contract</span><span class="status pending"><i></i> Design</span></div></article>
+    </section>
+    <section class="section-head"><div><div class="eyebrow">CURRENT WINDOWS CAPABILITY</div><h2>Experimental, with a defined boundary</h2></div><span class="caption">Source: upstream docs and verification commands</span></section><section class="capabilities"><article class="cap-card supported"><div class="cap-label">SUPPORTED SCOPE</div><h3>Read-only Ghidra workflow</h3><p>Selected PE targets, DOS MZ, and raw NMOS 6502. 27 documented read-only operations, subject to the installed Ghidra and JDK versions.</p><div class="cap-source"><code>rea doctor --json</code><code>rea providers --json</code><code>verify:ghidra:windows</code></div></article><article class="cap-card excluded"><div class="cap-label">OUTSIDE CURRENT SCOPE</div><h3>Remaining Windows gaps</h3><p>Ghidra GUI state, annotations and database edits, broader formats and architectures, Hopper-only operations, and general Windows parity. .NET uses its own provider.</p><div class="cap-source"><code>probe:windows-capabilities</code><code>verify:ghidra:windows:package</code></div></article></section><section class="lower" id="build-plan"><div class="panel"><div class="panel-heading"><div><div class="eyebrow">HOW THE SYSTEM WORKS</div><h2>Agent workflow</h2></div><span class="live"><i></i> Planned flow</span></div><div class="flow"><div class="flow-step"><b>01</b><strong>Plan</strong><small>Turn the goal into scoped tasks and acceptance checks.</small></div><span class="arrow">→</span><div class="flow-step"><b>02</b><strong>Orchestrate</strong><small>Route tasks to repo, tool, or UI adapters.</small></div><span class="arrow">→</span><div class="flow-step"><b>03</b><strong>Execute</strong><small>Run local tools with explicit inputs and capture outputs.</small></div><span class="arrow">→</span><div class="flow-step"><b>04</b><strong>Review</strong><small>Show evidence, status, and Windows-specific gaps.</small></div></div></div>
+    <div class="panel stack"><div class="eyebrow">PROPOSED TECH STACK</div><h2>Small, Windows-friendly core</h2><div class="stack-row"><b>TypeScript + Node.js</b><span>Dashboard server, orchestration, adapters</span></div><div class="stack-row"><b>React + Vite</b><span>Interactive local dashboard UI</span></div><div class="stack-row"><b>PowerShell</b><span>Windows setup checks and launch scripts</span></div><div class="stack-row"><b>MCP / JSON contracts</b><span>Agent-to-tool connectivity; modules stay separate</span></div><div class="stack-row"><b>Ghidra scripts</b><span>Experimental read-only Windows provider</span></div><p class="note">Stack is a starting proposal. Confirm upstream REA interfaces before selecting the final framework.</p></div></section>
+    <footer><span>REA Windows Workbench <span class="muted">· prototype</span></span><span>Local-first · adapter-based · evidence-led</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
