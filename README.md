@@ -33,7 +33,7 @@ Check current upstream docs because capabilities can change: [Windows Ghidra P0]
 
 ## Install and run the Windows Ghidra workflow
 
-The requirements manifest is [`requirements.windows.json`](requirements.windows.json). The installer downloads pinned Node.js and Ghidra archives and the current Eclipse Temurin JDK 25 archive into a local `.tools` directory, verifies SHA-256 checksums, extracts them, then builds REA and runs the Windows checks. Nothing is installed system-wide; Ghidra, Node, and the JDK remain under `.tools`. The archives are large (Ghidra is about 570 MB), so allow several GB of free disk space for downloads, extraction, and REA build artifacts.
+The requirements manifest is [`requirements.windows.json`](requirements.windows.json). The installer downloads pinned Node.js and Ghidra archives and the current Eclipse Temurin JDK 25 archive into a local `.tools` directory, verifies SHA-256 checksums, extracts them, then restores the Windows native-control artifact only when npm metadata confirms the package gitHead exactly matches the pinned REA checkout, verifies that artifact, builds REA, and runs the Windows checks. Nothing is installed system-wide; Ghidra, Node, and the JDK remain under `.tools`. The archives are large (Ghidra is about 570 MB), so allow several GB of free disk space for downloads, extraction, and REA build artifacts.
 
 Prerequisite: Git for Windows with SSH access to GitHub configured. Check with `ssh -T git@github.com`. Clone and run from PowerShell:
 
@@ -51,7 +51,7 @@ To also run REA's real Windows Ghidra fixture verification:
 
 Expected output stages include downloading/verifying the official Node and Ghidra archives, resolving the current Temurin 25 archive and checksum from Adoptium, then printing the local Node/Java/Ghidra paths. The script next clones the pinned REA commit over SSH, runs `npm ci`, builds REA, and runs `doctor`, provider inventory, and Windows capability checks. With `-RunRealVerification`, it additionally runs `npm run verify:ghidra:windows`.
 
-If a checksum fails, the bad archive is deleted and setup stops. If GitHub is unreachable, REA cannot be cloned. The first run needs internet access, current Windows `curl.exe`, and enough disk space. Interrupted downloads resume when you rerun the same command; complete archives are checksum-verified before extraction. Downloaded tools are local to this checkout and are ignored by Git. The script does not install Git or grant extra permissions. Review upstream licensing and tool requirements before use.
+If a checksum fails, the bad archive is deleted and setup stops. If GitHub is unreachable, REA cannot be cloned. The first run needs internet access, current Windows `curl.exe`, and enough disk space. Interrupted downloads resume when you rerun the same command; complete archives are checksum-verified before extraction. Downloaded tools are local to this checkout and are ignored by Git. The script does not install Git or grant extra permissions. The source checkout omits its native Windows artifact; the bootstrap fetches the matching npm tarball only after exact gitHead comparison and runs the REA artifact verifier before using it. If versions do not match, setup stops rather than mixing artifacts. Review upstream licensing and tool requirements before use.
 ## Implementation plan
 
 1. Pin an upstream REA commit and reproduce the documented Windows checks.
@@ -64,6 +64,7 @@ If a checksum fails, the bad archive is deleted and setup stops. If GitHub is un
 ## Status
 
 The repository now contains a Ghidra-aware Windows bootstrap and the audit plan. The dependency bootstrap has been added but has not yet been run end-to-end on this machine. No upstream Windows capability fix is claimed as complete until verified against the real workflow.
+
 
 
 

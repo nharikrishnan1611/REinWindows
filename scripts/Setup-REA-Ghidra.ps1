@@ -32,6 +32,33 @@ if (-not (Test-Path (Join-Path $reaDir '.git'))) {
 Push-Location $reaDir
 try {
   Write-Host 'Installing locked REA dependencies...'; npm ci; if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+  $package = Get-Content (Join-Path $reaDir 'package.json') -Raw | ConvertFrom-Json
+  $publishedHead = (npm view "rea-agents@$($package.version)" gitHead).Trim()
+  $sourceHead = (git -C $reaDir rev-parse HEAD).Trim()
+  if ($LASTEXITCODE -ne 0 -or -not $publishedHead -or $publishedHead -ne $sourceHead) {
+    throw "The published rea-agents@$($package.version) package does not match this exact source commit; refusing to reuse its Windows native controls."
+  }
+  $nativePackage = Join-Path $env:TEMP "rea-native-$($package.version)"
+  if (Test-Path -LiteralPath $nativePackage) {
+    $nativeFull = [System.IO.Path]::GetFullPath($nativePackage)
+    $tempFull = [System.IO.Path]::GetFullPath($env:TEMP) + [System.IO.Path]::DirectorySeparatorChar
+    if (-not $nativeFull.StartsWith($tempFull,[System.StringComparison]::OrdinalIgnoreCase)) { throw 'Refusing to clean a path outside TEMP.' }
+    Remove-Item -LiteralPath $nativeFull -Recurse -Force
+  }
+  New-Item -ItemType Directory -Force -Path $nativePackage | Out-Null
+  Write-Host 'Fetching the exact matching published Windows native artifact...'
+  npm pack "rea-agents@$($package.version)" --pack-destination $nativePackage --json | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw 'Could not download the matching published REA package.' }
+  $archive = Join-Path $nativePackage "rea-agents-$($package.version).tgz"
+  tar -xzf $archive -C $nativePackage
+  if ($LASTEXITCODE -ne 0) { throw 'Could not extract the matching REA package.' }
+  $artifactSource = Join-Path $nativePackage 'package\native\windows\build'
+  $artifactTarget = Join-Path $reaDir 'native\windows\build'
+  New-Item -ItemType Directory -Force -Path $artifactTarget | Out-Null
+  Copy-Item -LiteralPath (Join-Path $artifactSource 'manifest.json'),(Join-Path $artifactSource 'rea-windows-x64.node') -Destination $artifactTarget -Force
+  Write-Host 'Verifying native artifact against this exact source checkout...'
+  node scripts/verify-windows-native-artifact.mjs
+  if ($LASTEXITCODE -ne 0) { throw 'The published native artifact failed the source verifier.' }
   Write-Host 'Building REA...'; npm run build; if ($LASTEXITCODE -ne 0) { throw 'REA build failed.' }
   Write-Host 'Checking Ghidra/JDK and provider readiness...'; node scripts/rea.mjs doctor --provider ghidra --json; if ($LASTEXITCODE -ne 0) { throw 'REA doctor reported a failure.' }
   node scripts/rea.mjs providers --json; if ($LASTEXITCODE -ne 0) { throw 'REA provider inventory failed.' }
