@@ -35,8 +35,12 @@ try {
     Write-Host 'Installing locked REA dependencies...'; npm.cmd ci; if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
   } else { Write-Host 'Using existing REA dependencies.' }
   $package = Get-Content (Join-Path $reaDir 'package.json') -Raw | ConvertFrom-Json
-  $publishedHead = (& npm.cmd view "rea-agents@$($package.version)" gitHead | Out-String).Trim()
-  if ($LASTEXITCODE -ne 0 -or -not $publishedHead) { throw "Could not read npm gitHead metadata for rea-agents@$($package.version)." }
+  Write-Host 'Checking the published package source commit through the npm registry...'
+  $registry = Invoke-RestMethod -UseBasicParsing -Uri "https://registry.npmjs.org/rea-agents/$($package.version)"
+  $publishedHead = [string]$registry.gitHead
+  if (-not $publishedHead -or -not $registry.dist.tarball -or -not $registry.dist.integrity) {
+    throw "The npm registry did not provide source and integrity metadata for rea-agents@$($package.version)."
+  }
   $sourceHead = (& git.exe -C $reaDir rev-parse HEAD | Out-String).Trim()
   if ($LASTEXITCODE -ne 0 -or -not $sourceHead -or $publishedHead -ne $sourceHead) {
     throw "The published rea-agents@$($package.version) package does not match this exact source commit; refusing to reuse its Windows native controls."
@@ -50,9 +54,14 @@ try {
   }
   New-Item -ItemType Directory -Force -Path $nativePackage | Out-Null
   Write-Host 'Fetching the exact matching published Windows native artifact...'
-  npm pack "rea-agents@$($package.version)" --pack-destination $nativePackage --json | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw 'Could not download the matching published REA package.' }
   $archive = Join-Path $nativePackage "rea-agents-$($package.version).tgz"
+  & curl.exe --location --fail --retry 5 --retry-all-errors --connect-timeout 30 --output $archive $registry.dist.tarball
+  if ($LASTEXITCODE -ne 0) { throw 'Could not download the matching published REA package.' }
+  $integrityParts = ([string]$registry.dist.integrity) -split '-',2
+  if ($integrityParts[0] -ne 'sha512') { throw 'Unexpected npm package integrity algorithm.' }
+  $expectedPackageHash = ([BitConverter]::ToString([Convert]::FromBase64String($integrityParts[1]))).Replace('-','').ToLowerInvariant()
+  $actualPackageHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA512).Hash.ToLowerInvariant()
+  if ($actualPackageHash -ne $expectedPackageHash) { Remove-Item -LiteralPath $archive -Force; throw 'The published package SHA-512 does not match registry metadata.' }
   tar -xzf $archive -C $nativePackage
   if ($LASTEXITCODE -ne 0) { throw 'Could not extract the matching REA package.' }
   $artifactSource = Join-Path $nativePackage 'package\native\windows\build'
