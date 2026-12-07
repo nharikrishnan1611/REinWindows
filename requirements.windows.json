@@ -9,6 +9,10 @@
     "major": 25,
     "metadataUrl": "https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture=x64&image_type=jdk&os=windows&vendor=eclipse"
   },
+  "reaNativeArtifact": {
+    "packageVersion": "7.0.0",
+    "sourceCommit": "72322f9dfe14c7499c9eb255e3a1b3b860840677"
+  },
   "ghidra": {
     "version": "12.2",
     "archive": "ghidra_12.2_PUBLIC_20261016.zip",

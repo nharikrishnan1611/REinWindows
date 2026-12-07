@@ -33,7 +33,7 @@ Check current upstream docs because capabilities can change: [Windows Ghidra P0]
 
 ## Install and run the Windows Ghidra workflow
 
-The requirements manifest is [`requirements.windows.json`](requirements.windows.json). The installer downloads pinned Node.js and Ghidra archives and the current Eclipse Temurin JDK 25 archive into a local `.tools` directory, verifies SHA-256 checksums, extracts them, then restores the Windows native-control artifact only when npm metadata confirms the package gitHead exactly matches the pinned REA checkout, verifies that artifact, builds REA, and runs the Windows checks. Nothing is installed system-wide; Ghidra, Node, and the JDK remain under `.tools`. The archives are large (Ghidra is about 570 MB), so allow several GB of free disk space for downloads, extraction, and REA build artifacts.
+The requirements manifest is [`requirements.windows.json`](requirements.windows.json). The installer downloads pinned Node.js and Ghidra archives and the current Eclipse Temurin JDK 25 archive into a local `.tools` directory, verifies SHA-256 checksums, extracts them, then restores the Windows native-control artifact only when the pinned published-package commit matches the REA checkout and npm registry integrity metadata verifies the archive, verifies that artifact, builds REA, and runs the Windows checks. Nothing is installed system-wide; Ghidra, Node, and the JDK remain under `.tools`. The archives are large (Ghidra is about 570 MB), so allow several GB of free disk space for downloads, extraction, and REA build artifacts.
 
 Prerequisite: Git for Windows with SSH access to GitHub configured. Check with `ssh -T git@github.com`. Clone and run from PowerShell:
 
@@ -64,6 +64,7 @@ If a checksum fails, the bad archive is deleted and setup stops. If GitHub is un
 ## Status
 
 The repository now contains a Ghidra-aware Windows bootstrap and the audit plan. The dependency bootstrap has been added but has not yet been run end-to-end on this machine. No upstream Windows capability fix is claimed as complete until verified against the real workflow.
+
 
 
 

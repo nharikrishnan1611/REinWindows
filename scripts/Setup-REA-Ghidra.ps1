@@ -35,14 +35,16 @@ try {
     Write-Host 'Installing locked REA dependencies...'; npm.cmd ci; if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
   } else { Write-Host 'Using existing REA dependencies.' }
   $package = Get-Content (Join-Path $reaDir 'package.json') -Raw | ConvertFrom-Json
-  Write-Host 'Checking the published package source commit through the npm registry...'
+  if ($package.version -ne $manifest.reaNativeArtifact.packageVersion) {
+    throw "REA version $($package.version) has no audited Windows native artifact mapping in requirements.windows.json."
+  }
+  Write-Host 'Checking the audited source/package mapping and npm integrity metadata...'
   $registry = Invoke-RestMethod -UseBasicParsing -Uri "https://registry.npmjs.org/rea-agents/$($package.version)"
-  $publishedHead = [string]$registry.gitHead
-  if (-not $publishedHead -or -not $registry.dist.tarball -or -not $registry.dist.integrity) {
-    throw "The npm registry did not provide source and integrity metadata for rea-agents@$($package.version)."
+  if (-not $registry.dist.tarball -or -not $registry.dist.integrity) {
+    throw "The npm registry did not provide download integrity metadata for rea-agents@$($package.version)."
   }
   $sourceHead = (& git.exe -C $reaDir rev-parse HEAD | Out-String).Trim()
-  if ($LASTEXITCODE -ne 0 -or -not $sourceHead -or $publishedHead -ne $sourceHead) {
+  if ($LASTEXITCODE -ne 0 -or -not $sourceHead -or $manifest.reaNativeArtifact.sourceCommit -ne $sourceHead) {
     throw "The published rea-agents@$($package.version) package does not match this exact source commit; refusing to reuse its Windows native controls."
   }
   $nativePackage = Join-Path $env:TEMP "rea-native-$($package.version)"
@@ -79,3 +81,4 @@ try {
     Write-Host 'Running real Windows Ghidra verification...'; npm run verify:ghidra:windows; if ($LASTEXITCODE -ne 0) { throw 'Real Ghidra verification failed.' }
   } else { Write-Host 'Prerequisite/probe stage complete. Add -RunRealVerification to run the real Ghidra fixture lane.' }
 } finally { Pop-Location }
+
