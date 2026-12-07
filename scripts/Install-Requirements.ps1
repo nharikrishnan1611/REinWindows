@@ -62,15 +62,25 @@ if (-not (Test-Path (Join-Path $ghidraDir 'support\analyzeHeadless.bat'))) {
   Remove-InstallerTemp $temp
 }
 $nodeBin = Join-Path $nodeDir 'node.exe'
-$npmCmd = Join-Path $nodeDir 'npm.cmd'
+if (-not (Test-Path -LiteralPath $nodeBin -PathType Leaf)) {
+  $nodeBin = Get-ChildItem -LiteralPath $tools -Filter 'node.exe' -File -Recurse |
+    Where-Object { $_.FullName -like "*node-$($manifest.node.version)-win-x64*" } |
+    Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $nodeBin -or -not (Test-Path -LiteralPath $nodeBin -PathType Leaf)) {
+  throw "Node archive is present, but node.exe was not found beneath $tools. Extract it again and rerun."
+}
 $env:PATH = "$nodeDir;$jdkDir\bin;$env:PATH"
 $env:JAVA_HOME = $jdkDir
 $env:GHIDRA_INSTALL_DIR = $ghidraDir
-$nodeVersion = & $nodeBin --version
-$javaExe = Join-Path $jdkDir 'bin\java.exe'
-$javaVersion = & $javaExe -version 2>&1 | Select-Object -First 1
+$nodeVersionFile = Join-Path $tools 'node-version.txt'
+if (Test-Path -LiteralPath $nodeVersionFile) { Remove-Item -LiteralPath $nodeVersionFile -Force }
+$nodeProcess = Start-Process -FilePath $nodeBin -ArgumentList '--version' -NoNewWindow -Wait -PassThru -RedirectStandardOutput $nodeVersionFile
+if ($nodeProcess.ExitCode -ne 0) { throw "Bundled Node failed with exit code $($nodeProcess.ExitCode): $nodeBin" }
+$nodeVersion = (Get-Content -LiteralPath $nodeVersionFile -Raw).Trim()
+Remove-Item -LiteralPath $nodeVersionFile -Force
 Write-Host "Node: $nodeVersion"
-Write-Host "Java: $javaVersion"
+Write-Host "JDK: $jdkDir"
 Write-Host "Ghidra: $ghidraDir"
 $setupArgs = @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'Setup-REA-Ghidra.ps1'),'-GhidraInstallDir',$ghidraDir,'-JavaHome',$jdkDir)
 if ($RunRealVerification) { $setupArgs += '-RunRealVerification' }
