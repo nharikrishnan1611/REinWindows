@@ -74,6 +74,16 @@ try {
   Write-Host 'Verifying native artifact against this exact source checkout...'
   node scripts/verify-windows-native-artifact.mjs
   if ($LASTEXITCODE -ne 0) { throw 'The published native artifact failed the source verifier.' }
+  $referenceVerifier = Join-Path $reaDir 'scripts\lib\real-ghidra-compact-references.mjs'
+  $referenceSource = [System.IO.File]::ReadAllText($referenceVerifier)
+  $invalidReferenceInputs = [regex]::Matches($referenceSource,'(?m)^[ \t]*detail: "complete",\r?\n(?=[ \t]*procedure:)').Count
+  if ($invalidReferenceInputs -eq 2) {
+    $referenceSource = [regex]::Replace($referenceSource,'(?m)^[ \t]*detail: "complete",\r?\n(?=[ \t]*procedure:)','')
+    [System.IO.File]::WriteAllText($referenceVerifier,$referenceSource,(New-Object System.Text.UTF8Encoding($false)))
+    Write-Host 'Applied compatibility fix to the pinned Ghidra fixture verifier (removed unsupported procedure_references inputs).'
+  } elseif ($invalidReferenceInputs -ne 0) {
+    throw "Unexpected procedure_references verifier shape ($invalidReferenceInputs invalid arguments); refusing an unreviewed source patch."
+  }
   Write-Host 'Building REA...'; npm run build; if ($LASTEXITCODE -ne 0) { throw 'REA build failed.' }
   Write-Host 'Checking Ghidra/JDK and provider readiness...'; node scripts/rea.mjs doctor --provider ghidra --json; if ($LASTEXITCODE -ne 0) { throw 'REA doctor reported a failure.' }
   node scripts/rea.mjs providers --json; if ($LASTEXITCODE -ne 0) { throw 'REA provider inventory failed.' }

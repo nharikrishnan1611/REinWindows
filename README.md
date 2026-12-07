@@ -61,13 +61,4 @@ If a checksum fails, the bad archive is deleted and setup stops. If GitHub is un
 5. Expand target types and provider coverage in separate changes; preserve the boundary between Ghidra, .NET, Electron, and other analysis paths.
 6. Report measured coverage from actual capability checks rather than a guessed percentage.
 
-## Status
-
-The repository now contains a Ghidra-aware Windows bootstrap and the audit plan. The dependency bootstrap has been added but has not yet been run end-to-end on this machine. No upstream Windows capability fix is claimed as complete until verified against the real workflow.
-
-
-
-
-
-
-
+## Verification status`r`n`r`nVerified on the Windows laptop on 2026-12-07 with Node 24.22.1, Temurin JDK 25.0.5.1, Ghidra 12.2, and the matching REA 7.0.0 native artifact. `rea doctor --provider ghidra --json` reported the Ghidra, Java, Windows native authority, and headless checks healthy. The Windows capability probe reported Job Object ownership, protected DACL, and reparse-safe path admission available. The real `npm run verify:ghidra:windows` fixture completed successfully against a native x64 PE; 27 read-only operations were exercised and cleanup completed.`r`n`r`nThe pinned upstream fixture helper had two invalid `detail` fields for `procedure_references`; the bootstrap now applies a guarded local compatibility edit to that verifier only. No Ghidra provider implementation was changed. The broader doctor summary still marks the environment unhealthy because agent client registrations/skills are not configured; that is separate from Ghidra readiness.`r`n
