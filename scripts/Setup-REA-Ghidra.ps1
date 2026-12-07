@@ -31,11 +31,14 @@ if (-not (Test-Path (Join-Path $reaDir '.git'))) {
 }
 Push-Location $reaDir
 try {
-  Write-Host 'Installing locked REA dependencies...'; npm ci; if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+  if (-not (Test-Path (Join-Path $reaDir 'node_modules\typescript\bin\tsc'))) {
+    Write-Host 'Installing locked REA dependencies...'; npm.cmd ci; if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+  } else { Write-Host 'Using existing REA dependencies.' }
   $package = Get-Content (Join-Path $reaDir 'package.json') -Raw | ConvertFrom-Json
-  $publishedHead = (npm view "rea-agents@$($package.version)" gitHead).Trim()
-  $sourceHead = (git -C $reaDir rev-parse HEAD).Trim()
-  if ($LASTEXITCODE -ne 0 -or -not $publishedHead -or $publishedHead -ne $sourceHead) {
+  $publishedHead = (& npm.cmd view "rea-agents@$($package.version)" gitHead | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0 -or -not $publishedHead) { throw "Could not read npm gitHead metadata for rea-agents@$($package.version)." }
+  $sourceHead = (& git.exe -C $reaDir rev-parse HEAD | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0 -or -not $sourceHead -or $publishedHead -ne $sourceHead) {
     throw "The published rea-agents@$($package.version) package does not match this exact source commit; refusing to reuse its Windows native controls."
   }
   $nativePackage = Join-Path $env:TEMP "rea-native-$($package.version)"
