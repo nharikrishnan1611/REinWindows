@@ -5,7 +5,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $manifest = Get-Content (Join-Path $root 'requirements.windows.json') -Raw | ConvertFrom-Json
 $tools = Join-Path $root '.tools'
 $cache = Join-Path $tools 'downloads'
-$nodeDir = Join-Path $tools "node-$($manifest.node.version)-win-x64"
+$nodeDir = Join-Path $tools "node-v$($manifest.node.version)-win-x64"
 $ghidraDir = Join-Path $tools "ghidra-$($manifest.ghidra.version)"
 $jdkDir = Join-Path $tools 'temurin-jdk-25'
 New-Item -ItemType Directory -Force -Path $cache,$tools | Out-Null
@@ -31,7 +31,7 @@ function Get-VerifiedZip([string]$Url,[string]$Name,[string]$ExpectedHash) {
   return $file
 }
 if (-not (Test-Path (Join-Path $nodeDir 'node.exe'))) {
-  $checks = (Invoke-WebRequest -Uri $manifest.node.checksumsUrl).Content
+  $checks = (Invoke-WebRequest -UseBasicParsing -Uri $manifest.node.checksumsUrl).Content
   $line = ($checks -split "`n" | Where-Object { $_ -match "\s$([regex]::Escape($manifest.node.archive))\s*$" } | Select-Object -First 1)
   if (-not $line) { throw 'Official Node checksum was not found.' }
   $hash = ($line -split '\s+')[0]
@@ -64,7 +64,7 @@ if (-not (Test-Path (Join-Path $ghidraDir 'support\analyzeHeadless.bat'))) {
 $nodeBin = Join-Path $nodeDir 'node.exe'
 if (-not (Test-Path -LiteralPath $nodeBin -PathType Leaf)) {
   $nodeBin = Get-ChildItem -LiteralPath $tools -Filter 'node.exe' -File -Recurse |
-    Where-Object { $_.FullName -like "*node-$($manifest.node.version)-win-x64*" } |
+    Where-Object { $_.FullName -like "*node-v$($manifest.node.version)-win-x64*" } |
     Select-Object -First 1 -ExpandProperty FullName
 }
 if (-not $nodeBin -or -not (Test-Path -LiteralPath $nodeBin -PathType Leaf)) {
