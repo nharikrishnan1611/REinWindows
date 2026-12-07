@@ -6,6 +6,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$requirements = Get-Content (Join-Path $repoRoot 'requirements.windows.json') -Raw | ConvertFrom-Json
 $reaDir = Join-Path $repoRoot 'upstream\rea'
 $requiredNode = '22.23.4+, 24.22.1+, or 26.12.1+'
 function Need($name, $hint) { Write-Host "MISSING: $name. $hint" -ForegroundColor Yellow }
@@ -35,7 +36,7 @@ try {
     Write-Host 'Installing locked REA dependencies...'; npm.cmd ci; if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
   } else { Write-Host 'Using existing REA dependencies.' }
   $package = Get-Content (Join-Path $reaDir 'package.json') -Raw | ConvertFrom-Json
-  if ($package.version -ne $manifest.reaNativeArtifact.packageVersion) {
+  if ($package.version -ne $requirements.reaNativeArtifact.packageVersion) {
     throw "REA version $($package.version) has no audited Windows native artifact mapping in requirements.windows.json."
   }
   Write-Host 'Checking the audited source/package mapping and npm integrity metadata...'
@@ -44,7 +45,7 @@ try {
     throw "The npm registry did not provide download integrity metadata for rea-agents@$($package.version)."
   }
   $sourceHead = (& git.exe -C $reaDir rev-parse HEAD | Out-String).Trim()
-  if ($LASTEXITCODE -ne 0 -or -not $sourceHead -or $manifest.reaNativeArtifact.sourceCommit -ne $sourceHead) {
+  if ($LASTEXITCODE -ne 0 -or -not $sourceHead -or $requirements.reaNativeArtifact.sourceCommit -ne $sourceHead) {
     throw "The published rea-agents@$($package.version) package does not match this exact source commit; refusing to reuse its Windows native controls."
   }
   $nativePackage = Join-Path $env:TEMP "rea-native-$($package.version)"
