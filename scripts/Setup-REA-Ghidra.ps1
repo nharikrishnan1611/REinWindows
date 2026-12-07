@@ -23,9 +23,9 @@ $env:GHIDRA_INSTALL_DIR = (Resolve-Path $GhidraInstallDir).Path
 $env:JAVA_HOME = (Resolve-Path $JavaHome).Path
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 if (-not (Test-Path (Join-Path $reaDir '.git'))) {
-  Write-Host 'Cloning canonical REA source over SSH...'
-  git clone git@github.com:morluto/rea.git $reaDir
-  if ($LASTEXITCODE -ne 0) { throw 'Git clone failed. Check GitHub SSH authentication.' }
+  Write-Host 'Cloning canonical REA source over HTTPS...'
+  git clone https://github.com/morluto/rea.git $reaDir
+  if ($LASTEXITCODE -ne 0) { throw 'Git clone failed. Check network access to GitHub.' }
   git -C $reaDir checkout 72322f9dfe14c7499c9eb255e3a1b3b860840677
   if ($LASTEXITCODE -ne 0) { throw 'Could not check out the audited REA commit.' }
 }
