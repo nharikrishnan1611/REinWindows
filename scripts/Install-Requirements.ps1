@@ -66,8 +66,11 @@ $npmCmd = Join-Path $nodeDir 'npm.cmd'
 $env:PATH = "$nodeDir;$jdkDir\bin;$env:PATH"
 $env:JAVA_HOME = $jdkDir
 $env:GHIDRA_INSTALL_DIR = $ghidraDir
-Write-Host "Node: $(& $nodeBin --version)"
-Write-Host "Java: $(& (Join-Path $jdkDir 'bin\java.exe') -version 2>&1 | Select-Object -First 1)"
+$nodeVersion = & $nodeBin --version
+$javaExe = Join-Path $jdkDir 'bin\java.exe'
+$javaVersion = & $javaExe -version 2>&1 | Select-Object -First 1
+Write-Host "Node: $nodeVersion"
+Write-Host "Java: $javaVersion"
 Write-Host "Ghidra: $ghidraDir"
 $setupArgs = @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'Setup-REA-Ghidra.ps1'),'-GhidraInstallDir',$ghidraDir,'-JavaHome',$jdkDir)
 if ($RunRealVerification) { $setupArgs += '-RunRealVerification' }
